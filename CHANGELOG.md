@@ -2,6 +2,30 @@
 
 Versions track the Godot 4 SDK with a `-3x` suffix. Earlier backport history (v2.1.0-3x through v2.2.3-3x) lived in the template repo before this addon moved to its own repository; the version header comments in `CheddaBoards.gd` carry the full history.
 
+## v2.6.2-3x — 2026-12-02
+
+Brings the backport to parity with the Godot 4 SDK v2.6.2 (covers 2.6.0, 2.6.1 and 2.6.2 in one step): cloud saves, and display names for everyone. Additions only; games that don't use them behave as before. Needs the CheddaBoards API from 1 Dec 2026, already live.
+
+### Added
+- **Cloud saves (early access).** A player with a linked account (Google / Apple sign-in) can keep their game save on CheddaBoards and pick it up on another device. Guests are not included: their save already lives on their device, and every cloud call fails fast for them. Cloud saves are switched on per developer for now and are planned to open to all games; email info@cheddaboards.com to get them. Once your account has them they are on for all your games. For a game without them, `list_cloud_saves()` fails with "not enabled".
+- **`save_cloud(slot, data, summary, public)`, `load_cloud(slot)`, `list_cloud_saves()` and `delete_cloud_save(slot)`**, with `cloud_saved`, `cloud_loaded`, `cloud_saves_listed`, `cloud_save_deleted`, `cloud_save_failed` and `cloud_load_failed`. `data` is a Dictionary, Array or String; it is sent as JSON (gzipped when smaller) and comes back as the same type. Saves are shared with the Godot 4 SDK: a save written by either one loads in the other.
+- **Two devices.** Every save carries the version this device last loaded or saved. If the cloud copy has moved on, nothing is overwritten and `cloud_conflict(slot, local_meta, cloud_meta)` fires. Answer it with `resolve_cloud_conflict(slot, keep_local)`. `has_cloud_conflict(slot)` and `is_cloud_newer(slot)` let a game check before it asks the player.
+- **Saving often is fine.** The SDK sends one write at a time, waits out the game's minimum gap between writes, and only sends the newest data.
+- **Public slots.** `save_cloud(..., true)` makes a slot readable by anyone, and `load_public_save(nickname, slot)` reads another player's (emits `public_save_loaded`). Works signed in or not.
+- **Helpers:** `cloud_saves_available()`, `get_cloud_save_meta(slot)`, `get_cloud_limits()`.
+- **`get_shown_name()`**: the signed-in player's display name if they have one, otherwise their nickname. Use it wherever you show "who am I".
+
+### Changed
+- **Display names are standard.** They used to need "International names" turned on per game in the dashboard; that switch is gone. Every player can set a display name, in any language, in every game. A board entry carries `displayName` only when the player has set one; `get_entry_name(entry)` returns it, or the nickname otherwise.
+- **`international_names` is always `true`.** It is kept so existing games run unchanged. You no longer need `get_game_info()` before showing a display name box.
+- `logout()` forgets which cloud versions this device has seen (the next sign-in may be a different account). An expired session keeps them.
+
+### Fixed
+- `debug_status()` prints the real SDK version (it said v2.2.1-3x).
+
+### Fonts
+Still yours to supply: Godot 3's default font has no Japanese, Chinese or Korean glyphs. Add a CJK font (for example Noto Sans JP) to your `DynamicFont`'s fallbacks.
+
 ## v2.5.0-3x — 2026-11-25
 
 Brings the backport to parity with the Godot 4 SDK v2.5.0: international display names. Additions only, nothing existing changes. Needs the CheddaBoards API from 25 Nov 2026 (canister v0.18.0, proxy v1.12.0), already live.

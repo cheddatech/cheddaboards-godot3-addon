@@ -6,7 +6,7 @@ Online leaderboards, accounts, and achievements for Godot 3.x games. This is the
 
 ## Status
 
-Community-supported backport, built and tested on Godot 3.6. Currently tracks **v2.5.0** of the Godot 4 SDK — identical signals, public methods, and response handling. It works and breaking bugs will be fixed, but new features land in the Godot 4 SDK first and may not be ported. PRs welcome.
+Community-supported backport, built and tested on Godot 3.6. Currently tracks **v2.6.2** of the Godot 4 SDK — identical signals, public methods, and response handling. It works and breaking bugs will be fixed, but new features land in the Godot 4 SDK first and may not be ported. PRs welcome.
 
 ## Quick start
 
@@ -32,6 +32,23 @@ Submit a score:
 ```gdscript
 CheddaBoards.submit_score(1234)
 ```
+
+Show names (display name if the player set one, otherwise their nickname):
+
+```gdscript
+$Me.text = CheddaBoards.get_shown_name()
+$Row.text = CheddaBoards.get_entry_name(entry)
+```
+
+Cloud saves (early access, for players with a linked account):
+
+```gdscript
+CheddaBoards.connect("cloud_loaded", self, "_on_cloud_loaded")
+CheddaBoards.save_cloud(0, save_dict, "Day 34")
+CheddaBoards.load_cloud(0)
+```
+
+Cloud saves are switched on per developer for now; email info@cheddaboards.com to get them. Saves are shared with the Godot 4 SDK.
 
 Social login (Google / Apple / Internet Identity) works everywhere via Device Code Auth — the player links on their phone at cheddaboards.com/link. See the header comments in `CheddaBoards.gd` for the full quick-start walkthrough.
 
